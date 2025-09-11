@@ -117,6 +117,17 @@
                     <?php endif; ?>
                 </a>
 
+                <!-- categories Menu -->
+                <a href="<?= base_url() ?>categories"
+                    class="group flex items-center space-x-3 px-4 py-3 rounded-xl <?= (strpos(uri_string(), 'categories') !== false) ? 'bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg' : 'hover:bg-slate-700/50' ?> transition-all duration-300 hover:scale-105 hover:translate-x-1 cursor-pointer">
+                    <span class="text-xl group-hover:animate-bounce">📦</span>
+                    <span class="font-semibold">Kategori</span>
+                    <?php if (strpos(uri_string(), 'categories') !== false): ?>
+                        <div class="ml-auto w-2 h-2 bg-white rounded-full opacity-60"></div>
+                    <?php endif; ?>
+                </a>
+
+
                 <!-- Transactions Menu -->
                 <a href="<?= base_url() ?>transactions"
                     class="group flex items-center space-x-3 px-4 py-3 rounded-xl <?= (strpos(uri_string(), 'transactions') !== false) ? 'bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg' : 'hover:bg-slate-700/50' ?> transition-all duration-300 hover:scale-105 hover:translate-x-1 cursor-pointer">

@@ -1,237 +1,191 @@
 <?= $this->extend('layouts/app') ?>
 <?= $this->section('content') ?>
 
-<!-- Page Header -->
-<div class="flex items-center justify-between mb-8 animate-fade-in">
-    <div>
-        <h1 class="text-3xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
-            Edit Produk
-        </h1>
-        <p class="text-slate-500 mt-1">Ubah informasi produk dalam sistem kasir</p>
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8 animate-fade-in">
+        <div class="flex items-center space-x-4 mb-4">
+            <a href="<?= base_url() ?>products" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all duration-200 transform hover:scale-110">
+                ←
+            </a>
+            <div>
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+                    <?= isset($product) ? 'Edit Produk' : 'Tambah Produk Baru' ?>
+                </h1>
+                <p class="text-slate-500 mt-1">
+                    <?= isset($product) ? 'Perbarui informasi produk' : 'Isi informasi produk dengan lengkap' ?>
+                </p>
+            </div>
+        </div>
     </div>
 
-    <!-- Back Button -->
-    <a href="<?= base_url() ?>products"
-        class="flex items-center space-x-2 px-4 py-2 bg-slate-100 text-slate-600 rounded-xl hover:bg-slate-200 transition-all duration-300 hover:scale-105">
-        <span>←</span>
-        <span>Kembali</span>
-    </a>
-</div>
-
-<!-- Main Form Container -->
-<div class="max-w-4xl mx-auto">
+    <!-- Form Card -->
     <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl overflow-hidden animate-fade-in" style="animation-delay: 0.1s">
-
         <!-- Form Header -->
-        <div class="bg-gradient-to-r from-amber-500 to-orange-600 px-8 py-6 text-white">
-            <div class="flex items-center space-x-3">
-                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                    <span class="text-2xl">✏️</span>
-                </div>
-                <div>
-                    <h2 class="text-xl font-bold">Edit Produk: <?= esc($product['name']) ?></h2>
-                    <p class="text-orange-100 text-sm">Perbarui informasi produk dengan lengkap</p>
-                </div>
-            </div>
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-6">
+            <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+                <span><?= isset($product) ? '✏️' : '➕' ?></span>
+                <span>Formulir Produk</span>
+            </h3>
+            <p class="text-blue-100 mt-1">Isi semua informasi produk dengan benar</p>
         </div>
 
         <!-- Form Content -->
         <div class="p-8">
-            <form action="<?= base_url() ?>products/update/<?= $product['id'] ?>" method="post" id="editProductForm" class="space-y-6">
-
-                <!-- Product Information Section -->
-                <div class="space-y-6">
-                    <div class="border-b border-slate-200 pb-4">
-                        <h3 class="text-lg font-semibold text-slate-800 flex items-center space-x-2">
-                            <span>ℹ️</span>
-                            <span>Informasi Produk</span>
-                        </h3>
-                        <p class="text-sm text-slate-500 mt-1">Perbarui data dasar produk</p>
+            <?php if (session()->getFlashdata('errors')): ?>
+                <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+                    <div class="flex items-center space-x-2 text-red-800 font-semibold mb-2">
+                        <span>⚠️</span>
+                        <span>Terdapat kesalahan input:</span>
                     </div>
+                    <ul class="text-red-700 text-sm space-y-1">
+                        <?php foreach (session()->getFlashdata('errors') as $error): ?>
+                            <li>• <?= $error ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
 
-                    <!-- Product Name -->
-                    <div class="space-y-2">
-                        <label for="name" class="block text-sm font-semibold text-slate-700 flex items-center space-x-2">
-                            <span>📝</span>
-                            <span>Nama Produk</span>
-                            <span class="text-red-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <input type="text"
-                                id="name"
-                                name="name"
-                                value="<?= esc($product['name']) ?>"
-                                placeholder="Masukkan nama produk..."
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-300 hover:bg-white"
-                                required>
-                            <div class="absolute right-3 top-3 text-slate-400">
-                                <span id="nameCounter" class="text-xs">0/50</span>
-                            </div>
-                        </div>
-                        <div id="nameError" class="text-red-500 text-sm hidden flex items-center space-x-1">
-                            <span>⚠️</span>
-                            <span>Nama produk harus diisi!</span>
-                        </div>
-                    </div>
+            <form action="<?= isset($product) ? base_url('products/update/' . $product['id']) : base_url('products/store') ?>" method="POST" class="space-y-6">
+                <?= csrf_field() ?>
 
-                    <!-- SKU Display (Read Only) -->
-                    <?php if (isset($product['sku']) && !empty($product['sku'])): ?>
-                        <div class="space-y-2">
-                            <label class="block text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Left Column -->
+                    <div class="space-y-6">
+                        <!-- Product Name -->
+                        <div class="group">
+                            <label for="name" class="block text-sm font-medium text-slate-700 mb-2 flex items-center space-x-2">
+                                <span>📦</span>
+                                <span>Nama Produk *</span>
+                            </label>
+                            <input type="text" id="name" name="name" value="<?= old('name', $product['name'] ?? '') ?>"
+                                class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 group-hover:border-slate-300"
+                                placeholder="Masukkan nama produk..." required>
+                        </div>
+
+                        <!-- SKU -->
+                        <div class="group">
+                            <label for="sku" class="block text-sm font-medium text-slate-700 mb-2 flex items-center space-x-2">
                                 <span>🏷️</span>
                                 <span>SKU (Stock Keeping Unit)</span>
                             </label>
+                            <div class="flex items-center space-x-2">
+                                <input type="text" id="sku" name="sku" value="<?= old('sku', $product['sku'] ?? '') ?>"
+                                    class="flex-1 px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                                    placeholder="Akan dibuat otomatis jika kosong">
+                                <button type="button" onclick="generateSKU()"
+                                    class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-all duration-200 font-medium">
+                                    Generate
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Kosongkan untuk generate otomatis</p>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="group">
+                            <label for="category_id" class="block text-sm font-medium text-slate-700 mb-2 flex items-center space-x-2">
+                                <span>📁</span>
+                                <span>Kategori</span>
+                            </label>
+                            <div class="flex items-center space-x-2">
+                                <select id="category_id" name="category_id"
+                                    class="flex-1 px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300">
+                                    <option value="">Pilih Kategori</option>
+                                    <?php foreach ($categories as $category): ?>
+                                        <option value="<?= $category['id'] ?>"
+                                            <?= (old('category_id', $product['category_id'] ?? '') == $category['id']) ? 'selected' : '' ?>>
+                                            <?= $category['name'] ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="button" onclick="openCategoryModal()"
+                                    class="px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl hover:shadow-lg transform transition-all duration-300 hover:scale-105 font-medium">
+                                    ➕
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="group">
+                            <label for="price" class="block text-sm font-medium text-slate-700 mb-2 flex items-center space-x-2">
+                                <span>💰</span>
+                                <span>Harga Jual *</span>
+                            </label>
                             <div class="relative">
-                                <input type="text"
-                                    value="<?= esc($product['sku']) ?>"
-                                    class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-slate-600"
-                                    readonly>
-                                <div class="absolute right-3 top-3 text-slate-400 text-xs">
-                                    Read Only
+                                <span class="absolute left-3 top-3 text-slate-500">Rp</span>
+                                <input type="number" id="price" name="price" value="<?= old('price', $product['price'] ?? '') ?>"
+                                    class="w-full pl-12 pr-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                                    placeholder="0" required min="0" step="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="space-y-6">
+                        <!-- Stock -->
+                        <div class="group">
+                            <label for="stock" class="block text-sm font-medium text-slate-700 mb-2 flex items-center space-x-2">
+                                <span>📊</span>
+                                <span>Jumlah Stok *</span>
+                            </label>
+                            <div class="flex items-center space-x-2">
+                                <button type="button" onclick="adjustStock(-1)" class="p-3 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all duration-200">
+                                    ➖
+                                </button>
+                                <input type="number" id="stock" name="stock" value="<?= old('stock', $product['stock'] ?? '0') ?>"
+                                    class="flex-1 px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-center font-bold text-lg"
+                                    required min="0">
+                                <button type="button" onclick="adjustStock(1)" class="p-3 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all duration-200">
+                                    ➕
+                                </button>
+                            </div>
+                            <div class="mt-2">
+                                <div class="flex items-center justify-between text-sm text-slate-500 mb-1">
+                                    <span>Status Stok</span>
+                                    <span id="stockStatus">Normal</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="stockBar" class="bg-green-500 h-2 rounded-full transition-all duration-300" style="width: 100%"></div>
                                 </div>
                             </div>
                         </div>
-                    <?php endif; ?>
-                </div>
 
-                <!-- Pricing Section -->
-                <div class="space-y-6">
-                    <div class="border-b border-slate-200 pb-4">
-                        <h3 class="text-lg font-semibold text-slate-800 flex items-center space-x-2">
-                            <span>💰</span>
-                            <span>Informasi Harga</span>
-                        </h3>
-                        <p class="text-sm text-slate-500 mt-1">Perbarui harga jual produk</p>
-                    </div>
-
-                    <!-- Price -->
-                    <div class="space-y-2">
-                        <label for="price" class="block text-sm font-semibold text-slate-700 flex items-center space-x-2">
-                            <span>💵</span>
-                            <span>Harga Jual</span>
-                            <span class="text-red-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <div class="absolute left-3 top-3 text-slate-500 font-medium">Rp</div>
-                            <input type="number"
-                                id="price"
-                                name="price"
-                                value="<?= $product['price'] ?>"
-                                placeholder="0"
-                                class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-300 hover:bg-white"
-                                required
-                                min="0"
-                                step="100">
-                        </div>
-                        <div class="text-sm text-slate-500" id="priceFormatted">
-                            <?= number_format($product['price'], 0, ',', '.') ?> IDR
-                        </div>
-                        <div id="priceError" class="text-red-500 text-sm hidden flex items-center space-x-1">
-                            <span>⚠️</span>
-                            <span>Harga harus lebih dari 0!</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Stock Section -->
-                <div class="space-y-6">
-                    <div class="border-b border-slate-200 pb-4">
-                        <h3 class="text-lg font-semibold text-slate-800 flex items-center space-x-2">
-                            <span>📊</span>
-                            <span>Informasi Stok</span>
-                        </h3>
-                        <p class="text-sm text-slate-500 mt-1">Perbarui jumlah stok produk</p>
-                    </div>
-
-                    <!-- Stock -->
-                    <div class="space-y-2">
-                        <label for="stock" class="block text-sm font-semibold text-slate-700 flex items-center space-x-2">
-                            <span>📦</span>
-                            <span>Jumlah Stok</span>
-                            <span class="text-red-500">*</span>
-                        </label>
-                        <div class="flex items-center space-x-3">
-                            <button type="button" onclick="decreaseStock()" class="w-10 h-10 bg-slate-200 text-slate-600 rounded-lg hover:bg-slate-300 transition-colors flex items-center justify-center font-bold">
-                                −
-                            </button>
-                            <input type="number"
-                                id="stock"
-                                name="stock"
-                                value="<?= $product['stock'] ?>"
-                                placeholder="0"
-                                class="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-300 hover:bg-white text-center font-bold"
-                                required
-                                min="0">
-                            <button type="button" onclick="increaseStock()" class="w-10 h-10 bg-slate-200 text-slate-600 rounded-lg hover:bg-slate-300 transition-colors flex items-center justify-center font-bold">
-                                +
-                            </button>
-                        </div>
-
-                        <!-- Stock Status Indicator -->
-                        <div class="flex items-center space-x-2" id="stockStatus">
-                            <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
-                            <span class="text-sm text-slate-500">Loading...</span>
-                        </div>
-
-                        <!-- Stock Change Info -->
-                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
-                            <div class="flex items-center space-x-2 text-sm">
-                                <span>📈</span>
-                                <span class="text-blue-800 font-medium">Stok Sebelumnya: <?= $product['stock'] ?> unit</span>
+                        <!-- Description -->
+                        <div class="group">
+                            <label for="description" class="block text-sm font-medium text-slate-700 mb-2 flex items-center space-x-2">
+                                <span>📝</span>
+                                <span>Deskripsi Produk</span>
+                            </label>
+                            <textarea id="description" name="description" rows="4"
+                                class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 resize-none"
+                                placeholder="Deskripsi produk..."><?= old('description', $product['description'] ?? '') ?></textarea>
+                            <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                <span>Opsional - Deskripsi singkat tentang produk</span>
+                                <span id="descCount">0/500</span>
                             </div>
                         </div>
-
-                        <div id="stockError" class="text-red-500 text-sm hidden flex items-center space-x-1">
-                            <span>⚠️</span>
-                            <span>Stok tidak boleh kosong!</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Category Section (Optional) -->
-                <div class="space-y-6">
-                    <div class="border-b border-slate-200 pb-4">
-                        <h3 class="text-lg font-semibold text-slate-800 flex items-center space-x-2">
-                            <span>📂</span>
-                            <span>Kategori Produk</span>
-                        </h3>
-                        <p class="text-sm text-slate-500 mt-1">Perbarui kategori untuk memudahkan pencarian</p>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label for="category" class="block text-sm font-semibold text-slate-700 flex items-center space-x-2">
-                            <span>🏷️</span>
-                            <span>Kategori</span>
-                        </label>
-                        <select id="category"
-                            name="category"
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-300 hover:bg-white">
-                            <option value="">Pilih Kategori</option>
-                            <option value="makanan" <?= (isset($product['category']) && $product['category'] == 'makanan') ? 'selected' : '' ?>>🍽️ Makanan</option>
-                            <option value="minuman" <?= (isset($product['category']) && $product['category'] == 'minuman') ? 'selected' : '' ?>>🥤 Minuman</option>
-                            <option value="snack" <?= (isset($product['category']) && $product['category'] == 'snack') ? 'selected' : '' ?>>🍿 Snack</option>
-                            <option value="perawatan" <?= (isset($product['category']) && $product['category'] == 'perawatan') ? 'selected' : '' ?>>🧴 Perawatan</option>
-                            <option value="lainnya" <?= (isset($product['category']) && $product['category'] == 'lainnya') ? 'selected' : '' ?>>📦 Lainnya</option>
-                        </select>
                     </div>
                 </div>
 
                 <!-- Form Actions -->
                 <div class="flex items-center justify-between pt-6 border-t border-slate-200">
-                    <div class="text-sm text-slate-500">
-                        <span class="text-red-500">*</span> Wajib diisi
-                    </div>
+                    <a href="<?= base_url() ?>products"
+                        class="px-6 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-all duration-300 flex items-center space-x-2">
+                        <span>↩️</span>
+                        <span>Kembali</span>
+                    </a>
 
                     <div class="flex items-center space-x-3">
-                        <a href="<?= base_url() ?>products"
-                            class="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition-all duration-300">
-                            Batal
-                        </a>
+                        <button type="reset"
+                            class="px-6 py-3 bg-orange-100 text-orange-700 rounded-xl font-semibold hover:bg-orange-200 transition-all duration-300 flex items-center space-x-2">
+                            <span>🔄</span>
+                            <span>Reset</span>
+                        </button>
+
                         <button type="submit"
-                            id="submitBtn"
-                            class="px-8 py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transform transition-all duration-300 hover:scale-105 hover:-translate-y-1 flex items-center space-x-2">
-                            <span>💾</span>
-                            <span>Update Produk</span>
+                            class="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transform transition-all duration-300 hover:scale-105 flex items-center space-x-2">
+                            <span><?= isset($product) ? '💾' : '➕' ?></span>
+                            <span><?= isset($product) ? 'Update Produk' : 'Simpan Produk' ?></span>
                         </button>
                     </div>
                 </div>
@@ -240,130 +194,84 @@
     </div>
 </div>
 
-<!-- JavaScript untuk Interaktivitas -->
+<!-- Include Category Modal -->
+<?= $this->include('products/category_modal') ?>
+
 <script>
-    // Format price display
-    document.getElementById('price').addEventListener('input', function(e) {
-        const price = parseInt(e.target.value) || 0;
-        const formatted = new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0
-        }).format(price);
-        document.getElementById('priceFormatted').textContent = formatted;
-    });
-
-    // Stock controls
-    function increaseStock() {
+    // Stock adjustment
+    function adjustStock(change) {
         const stockInput = document.getElementById('stock');
-        stockInput.value = parseInt(stockInput.value || 0) + 1;
-        updateStockStatus();
+        let currentValue = parseInt(stockInput.value) || 0;
+        let newValue = Math.max(0, currentValue + change);
+        stockInput.value = newValue;
+        updateStockStatus(newValue);
     }
 
-    function decreaseStock() {
-        const stockInput = document.getElementById('stock');
-        const currentValue = parseInt(stockInput.value || 0);
-        if (currentValue > 0) {
-            stockInput.value = currentValue - 1;
-            updateStockStatus();
-        }
-    }
-
-    // Update stock status indicator
-    function updateStockStatus() {
-        const stock = parseInt(document.getElementById('stock').value || 0);
-        const statusElement = document.getElementById('stockStatus');
+    // Update stock status
+    function updateStockStatus(stock) {
+        const stockStatus = document.getElementById('stockStatus');
+        const stockBar = document.getElementById('stockBar');
 
         if (stock === 0) {
-            statusElement.innerHTML = '<div class="w-3 h-3 bg-gray-400 rounded-full"></div><span class="text-sm text-slate-500">Stok kosong</span>';
+            stockStatus.textContent = 'Habis';
+            stockStatus.className = 'text-red-600 font-medium';
+            stockBar.className = 'bg-red-500 h-2 rounded-full transition-all duration-300';
+            stockBar.style.width = '0%';
         } else if (stock < 10) {
-            statusElement.innerHTML = '<div class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div><span class="text-sm text-red-600">Stok rendah</span>';
+            stockStatus.textContent = 'Menipis';
+            stockStatus.className = 'text-orange-600 font-medium';
+            stockBar.className = 'bg-orange-500 h-2 rounded-full transition-all duration-300';
+            stockBar.style.width = '30%';
         } else if (stock < 50) {
-            statusElement.innerHTML = '<div class="w-3 h-3 bg-yellow-500 rounded-full"></div><span class="text-sm text-yellow-600">Stok sedang</span>';
+            stockStatus.textContent = 'Normal';
+            stockStatus.className = 'text-blue-600 font-medium';
+            stockBar.className = 'bg-blue-500 h-2 rounded-full transition-all duration-300';
+            stockBar.style.width = '70%';
         } else {
-            statusElement.innerHTML = '<div class="w-3 h-3 bg-green-500 rounded-full"></div><span class="text-sm text-green-600">Stok baik</span>';
+            stockStatus.textContent = 'Banyak';
+            stockStatus.className = 'text-green-600 font-medium';
+            stockBar.className = 'bg-green-500 h-2 rounded-full transition-all duration-300';
+            stockBar.style.width = '100%';
         }
     }
 
-    // Character counter for product name
-    document.getElementById('name').addEventListener('input', function(e) {
-        const counter = document.getElementById('nameCounter');
-        const length = e.target.value.length;
-        counter.textContent = `${length}/50`;
+    // Generate SKU
+    function generateSKU() {
+        const nameInput = document.getElementById('name');
+        const skuInput = document.getElementById('sku');
 
-        if (length > 40) {
-            counter.classList.add('text-red-500');
-        } else {
-            counter.classList.remove('text-red-500');
+        if (!nameInput.value) {
+            alert('Masukkan nama produk terlebih dahulu');
+            nameInput.focus();
+            return;
         }
+
+        const name = nameInput.value;
+        const prefix = name.replace(/[^A-Za-z]/g, '').substring(0, 3).toUpperCase();
+        const timestamp = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+        const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+
+        skuInput.value = prefix + timestamp + random;
+    }
+
+    // Description counter
+    document.getElementById('description').addEventListener('input', function() {
+        const count = this.value.length;
+        document.getElementById('descCount').textContent = `${count}/500`;
     });
 
-    // Form validation
-    document.getElementById('editProductForm').addEventListener('submit', function(e) {
-        let isValid = true;
-
-        // Validate name
-        const name = document.getElementById('name').value.trim();
-        if (!name) {
-            document.getElementById('nameError').classList.remove('hidden');
-            isValid = false;
-        } else {
-            document.getElementById('nameError').classList.add('hidden');
-        }
-
-        // Validate price
-        const price = parseInt(document.getElementById('price').value);
-        if (!price || price <= 0) {
-            document.getElementById('priceError').classList.remove('hidden');
-            isValid = false;
-        } else {
-            document.getElementById('priceError').classList.add('hidden');
-        }
-
-        // Validate stock
-        const stock = parseInt(document.getElementById('stock').value);
-        if (stock < 0) {
-            document.getElementById('stockError').classList.remove('hidden');
-            isValid = false;
-        } else {
-            document.getElementById('stockError').classList.add('hidden');
-        }
-
-        if (!isValid) {
-            e.preventDefault();
-            // Scroll to first error
-            document.querySelector('.text-red-500').scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
-            });
-        } else {
-            // Show loading state
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.innerHTML = '<span>⏳</span><span>Mengupdate...</span>';
-            submitBtn.disabled = true;
-        }
+    // Stock input listener
+    document.getElementById('stock').addEventListener('input', function() {
+        updateStockStatus(parseInt(this.value) || 0);
     });
 
     // Initialize
     document.addEventListener('DOMContentLoaded', function() {
-        updateStockStatus();
-        document.getElementById('stock').addEventListener('input', updateStockStatus);
+        const stock = parseInt(document.getElementById('stock').value) || 0;
+        updateStockStatus(stock);
 
-        // Update character counter on load
-        const nameInput = document.getElementById('name');
-        const counter = document.getElementById('nameCounter');
-        const length = nameInput.value.length;
-        counter.textContent = `${length}/50`;
-
-        // Update price format on load
-        const priceInput = document.getElementById('price');
-        const price = parseInt(priceInput.value) || 0;
-        const formatted = new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0
-        }).format(price);
-        document.getElementById('priceFormatted').textContent = formatted;
+        const description = document.getElementById('description').value;
+        document.getElementById('descCount').textContent = `${description.length}/500`;
     });
 </script>
 

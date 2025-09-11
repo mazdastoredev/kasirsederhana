@@ -86,4 +86,95 @@ class ReportController extends BaseController
             'totalAll' => $totalAll
         ]);
     }
+
+    public function monthly()
+    {
+        // Ambil input bulan & tahun (default: bulan & tahun ini)
+        $month = $this->request->getGet('month') ?? date('F'); // contoh: September
+        $year  = $this->request->getGet('year') ?? date('Y');  // contoh: 2025
+
+        // Convert ke angka bulan
+        $monthNum = date('m', strtotime($month));
+
+        // Ambil transaksi bulan ini
+        $transactions = $this->transactionModel
+            ->where('MONTH(created_at)', $monthNum)
+            ->where('YEAR(created_at)', $year)
+            ->findAll();
+
+        // Ambil detail transaksi
+        $transactionsWithDetails = [];
+        $totalAll = 0;
+        $bestDayData = [];
+
+        foreach ($transactions as $trx) {
+            $details = $this->transactionDetailModel
+                ->select('transaction_details.*, products.name as product_name, products.price as product_price')
+                ->join('products', 'products.id = transaction_details.product_id')
+                ->where('transaction_details.transaction_id', $trx['id'])
+                ->findAll();
+
+            $subtotalTrx = 0;
+            foreach ($details as $d) {
+                $subtotalTrx += $d['subtotal'];
+            }
+
+            $transactionsWithDetails[] = [
+                'transaction' => $trx,
+                'details'     => $details,
+            ];
+
+            // Hitung total pendapatan
+            $totalAll += $subtotalTrx;
+
+            // Hitung best day
+            $date = date('Y-m-d', strtotime($trx['created_at']));
+            if (!isset($bestDayData[$date])) {
+                $bestDayData[$date] = 0;
+            }
+            $bestDayData[$date] += $subtotalTrx;
+        }
+
+        // Cari best day
+        $bestDay = null;
+        if (!empty($bestDayData)) {
+            arsort($bestDayData); // urutkan desc
+            $bestDayKey = array_key_first($bestDayData);
+            $bestDay = [
+                'date'  => date('d M Y', strtotime($bestDayKey)),
+                'total' => $bestDayData[$bestDayKey],
+            ];
+        }
+
+        // Hitung growth rate dibanding bulan sebelumnya
+        $prevMonthDate = date('Y-m-d', strtotime("$year-$monthNum-01 -1 month"));
+        $prevMonth = date('F', strtotime($prevMonthDate));
+        $prevYear  = date('Y', strtotime($prevMonthDate));
+        $prevMonthNum = date('m', strtotime($prevMonthDate));
+
+        $prevTotal = $this->transactionModel
+            ->select('SUM(d.subtotal) as total')
+            ->join('transaction_details d', 'd.transaction_id = transactions.id')
+            ->where('MONTH(transactions.created_at)', $prevMonthNum)
+            ->where('YEAR(transactions.created_at)', $prevYear)
+            ->first();
+
+        $prevTotalAmount = $prevTotal['total'] ?? 0;
+
+        $growthRate = 0;
+        if ($prevTotalAmount > 0) {
+            $growthRate = (($totalAll - $prevTotalAmount) / $prevTotalAmount) * 100;
+        }
+
+        // Kirim ke view
+        return view('reports/monthly', [
+            'transactions' => $transactionsWithDetails,
+            'totalAll'     => $totalAll,
+            'month'        => $month,
+            'year'         => $year,
+            'bestDay'      => $bestDay,
+            'growthRate'   => $growthRate,
+            'prevMonth'    => $prevMonth,
+        ]);
+    }
 }
